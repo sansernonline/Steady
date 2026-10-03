@@ -92,9 +92,9 @@ public sealed class TrayService : IDisposable
     }
 
     /// <summary>
-    /// Draws the tray icon programmatically:
-    /// Enabled  — blue→purple gradient rounded tile + white screen frame + motion-cue dots
-    /// Disabled — gray tile with dim frame and muted dots
+    /// Draws the tray icon programmatically (same design as Assets/source/steady_logo.svg):
+    /// Enabled  — blue→purple gradient rounded tile + 6 outer dots (two columns) + 4 fainter inner dots
+    /// Disabled — gray tile with muted dots
     /// This is used as a fallback when steady.ico / steady_off.ico are not present in Assets/.
     /// </summary>
     private static Icon DrawFallbackIcon(bool isEnabled)
@@ -106,46 +106,24 @@ public sealed class TrayService : IDisposable
         g.CompositingQuality = CompositingQuality.HighQuality;
 
         var bounds = new Rectangle(0, 0, size - 1, size - 1);
+        using var roundPath = RoundedRectPath(bounds, 3);
+        using var tile = isEnabled
+            ? new LinearGradientBrush(new Rectangle(0, 0, size, size),
+                Color.FromArgb(0x3D, 0x6B, 0xFF), Color.FromArgb(0x6A, 0x3D, 0xF0), 45f)
+            : new LinearGradientBrush(new Rectangle(0, 0, size, size),
+                Color.FromArgb(0x6E, 0x73, 0x80), Color.FromArgb(0x5A, 0x5E, 0x6A), 45f);
+        g.FillPath(tile, roundPath);
 
-        if (isEnabled)
-        {
-            // Blue (#5B86E6) → purple (#9200D0) gradient, top-left to bottom-right
-            using var grad = new LinearGradientBrush(
-                new Rectangle(0, 0, size, size),
-                Color.FromArgb(0x5B, 0x86, 0xE6),
-                Color.FromArgb(0x92, 0x00, 0xD0),
-                135f);
-            using var roundPath = RoundedRectPath(bounds, 3);
-            g.FillPath(grad, roundPath);
+        var dot = isEnabled ? Color.White : Color.FromArgb(0xD4, 0xD7, 0xDE);
+        using var outer = new SolidBrush(dot);
+        using var inner = new SolidBrush(Color.FromArgb(0xDC, dot));
 
-            // White screen border
-            g.FillRectangle(Brushes.White, 3, 3, 10, 9);
-            // Screen content (light blue-gray)
-            g.FillRectangle(new SolidBrush(Color.FromArgb(0xC5, 0xD8, 0xEA)), 4, 4, 8, 7);
-
-            // Left-edge motion-cue dots (white): large + small
-            g.FillEllipse(Brushes.White, 0.5f, 3.5f, 2.5f, 2.5f);
-            g.FillEllipse(Brushes.White, 1.0f, 8.0f, 1.5f, 1.5f);
-            // Right-edge motion-cue dots (white)
-            g.FillEllipse(Brushes.White, 13.0f, 3.5f, 2.5f, 2.5f);
-            g.FillEllipse(Brushes.White, 13.5f, 8.0f, 1.5f, 1.5f);
-        }
-        else
-        {
-            // Uniform dark-gray tile
-            using var roundPath = RoundedRectPath(bounds, 3);
-            g.FillPath(new SolidBrush(Color.FromArgb(0x64, 0x64, 0x6E)), roundPath);
-
-            // Dim screen frame
-            g.FillRectangle(new SolidBrush(Color.FromArgb(0x9A, 0x9A, 0xA2)), 3, 3, 10, 9);
-            g.FillRectangle(new SolidBrush(Color.FromArgb(0x7A, 0x7A, 0x82)), 4, 4, 8, 7);
-
-            // Muted dots
-            g.FillEllipse(new SolidBrush(Color.FromArgb(0xB8, 0xB8, 0xC0)), 0.5f, 3.5f, 2.5f, 2.5f);
-            g.FillEllipse(new SolidBrush(Color.FromArgb(0xA8, 0xA8, 0xB0)), 1.0f, 8.0f, 1.5f, 1.5f);
-            g.FillEllipse(new SolidBrush(Color.FromArgb(0xB8, 0xB8, 0xC0)), 13.0f, 3.5f, 2.5f, 2.5f);
-            g.FillEllipse(new SolidBrush(Color.FromArgb(0xA8, 0xA8, 0xB0)), 13.5f, 8.0f, 1.5f, 1.5f);
-        }
+        // Logo uses a 100-unit grid: outer dots at x 20/80, y 20/50/80; inner dots at 35/65
+        float u = size / 100f;
+        foreach (var (cx, cy) in new[] { (20, 20), (80, 20), (20, 50), (80, 50), (20, 80), (80, 80) })
+            g.FillEllipse(outer, (cx - 8) * u, (cy - 8) * u, 16 * u, 16 * u);
+        foreach (var (cx, cy) in new[] { (35, 35), (65, 35), (35, 65), (65, 65) })
+            g.FillEllipse(inner, (cx - 5.75f) * u, (cy - 5.75f) * u, 11.5f * u, 11.5f * u);
 
         return Icon.FromHandle(bmp.GetHicon());
     }

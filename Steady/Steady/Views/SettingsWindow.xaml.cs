@@ -42,6 +42,14 @@ public partial class SettingsWindow : Window
         IntensitySlider.Value = s.IntensityMultiplier;
         CameraEnabledCheck.IsChecked = s.CameraEnabled;
         AdaptiveContrastCheck.IsChecked = s.AdaptiveContrast;
+        LayerCountSlider.Value = s.LayerCount;
+        LayerDepthSlider.Value = s.LayerDepthPercent;
+        InnerSizeSlider.Value = s.InnerSizeScale;
+        InnerOpacitySlider.Value = s.InnerOpacityScale;
+        InnerDoubleSpacingCheck.IsChecked = s.InnerDoubleSpacing;
+        LayerStaggerCheck.IsChecked = s.LayerStagger;
+        InnerRevealCheck.IsChecked = s.InnerRevealOnMotion;
+        UpdateLayerControlsEnabled();
         StartupCheck.IsChecked = s.RunAtStartup;
         AutoActivationCheck.IsChecked = s.AutoActivation;
         AutoThresholdSlider.Value = s.AutoActivationThreshold;
@@ -89,6 +97,22 @@ public partial class SettingsWindow : Window
         OpacityLabel.Text = $"{OpacitySlider.Value * 100:F0}%";
         IntensityLabel.Text = $"{IntensitySlider.Value:F1}x";
         AutoThresholdLabel.Text = $"{AutoThresholdSlider.Value:F2}g";
+        LayerCountLabel.Text = $"{(int)LayerCountSlider.Value}";
+        LayerDepthLabel.Text = $"{LayerDepthSlider.Value:F0}%";
+        InnerSizeLabel.Text = $"{InnerSizeSlider.Value * 100:F0}%";
+        InnerOpacityLabel.Text = $"{InnerOpacitySlider.Value * 100:F0}%";
+    }
+
+    // Inner-ring options only mean something when there is more than one layer
+    private void UpdateLayerControlsEnabled()
+    {
+        bool layered = LayerCountSlider.Value > 1;
+        LayerDepthSlider.IsEnabled = layered;
+        InnerSizeSlider.IsEnabled = layered;
+        InnerOpacitySlider.IsEnabled = layered;
+        InnerDoubleSpacingCheck.IsEnabled = layered;
+        LayerStaggerCheck.IsEnabled = layered;
+        InnerRevealCheck.IsEnabled = layered;
     }
 
     private void ApplyToSettings()
@@ -101,6 +125,13 @@ public partial class SettingsWindow : Window
         s.IntensityMultiplier = IntensitySlider.Value;
         s.CameraEnabled = CameraEnabledCheck.IsChecked == true;
         s.AdaptiveContrast = AdaptiveContrastCheck.IsChecked == true;
+        s.LayerCount = (int)LayerCountSlider.Value;
+        s.LayerDepthPercent = LayerDepthSlider.Value;
+        s.InnerSizeScale = InnerSizeSlider.Value;
+        s.InnerOpacityScale = InnerOpacitySlider.Value;
+        s.InnerDoubleSpacing = InnerDoubleSpacingCheck.IsChecked == true;
+        s.LayerStagger = LayerStaggerCheck.IsChecked == true;
+        s.InnerRevealOnMotion = InnerRevealCheck.IsChecked == true;
         s.AutoActivation = AutoActivationCheck.IsChecked == true;
         s.AutoActivationThreshold = AutoThresholdSlider.Value;
         s.BatterySaverEnabled = BatterySaverCheck.IsChecked == true;
@@ -122,6 +153,16 @@ public partial class SettingsWindow : Window
 
     private void IntensitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     { if (_loading) return; UpdateLabels(); ApplyToSettings(); SettingsChanged?.Invoke(this, EventArgs.Empty); }
+
+    // Shared by every control in the LAYERS section (sliders and check boxes)
+    private void LayerSetting_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        UpdateLayerControlsEnabled();
+        UpdateLabels();
+        ApplyToSettings();
+        SettingsChanged?.Invoke(this, EventArgs.Empty);
+    }
 
     private void ColorCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     { if (_loading) return; ApplyToSettings(); SettingsChanged?.Invoke(this, EventArgs.Empty); }

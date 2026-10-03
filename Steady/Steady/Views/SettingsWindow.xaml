@@ -147,6 +147,47 @@
                 </StackPanel>
             </Border>
 
+            <!-- Layers section -->
+            <TextBlock Text="LAYERS" FontSize="10" FontWeight="Bold" Foreground="#555" Margin="0,8,0,4"/>
+            <Border Background="#2A2A2A" CornerRadius="6" Padding="12" Margin="0,0,0,8">
+                <StackPanel>
+                    <Label Content="Number of layers (1 = screen edge only)"/>
+                    <DockPanel>
+                        <TextBlock x:Name="LayerCountLabel" DockPanel.Dock="Right" Foreground="#AAA" Width="40" TextAlignment="Right"/>
+                        <Slider x:Name="LayerCountSlider" Minimum="1" Maximum="7" TickFrequency="1"
+                                IsSnapToTickEnabled="True" ValueChanged="LayerSetting_Changed"/>
+                    </DockPanel>
+
+                    <Label Content="Reach toward centre (from edge)"/>
+                    <DockPanel>
+                        <TextBlock x:Name="LayerDepthLabel" DockPanel.Dock="Right" Foreground="#AAA" Width="40" TextAlignment="Right"/>
+                        <Slider x:Name="LayerDepthSlider" Minimum="10" Maximum="40" TickFrequency="1"
+                                IsSnapToTickEnabled="True" ValueChanged="LayerSetting_Changed"/>
+                    </DockPanel>
+
+                    <Label Content="Innermost dot size (vs outer)"/>
+                    <DockPanel>
+                        <TextBlock x:Name="InnerSizeLabel" DockPanel.Dock="Right" Foreground="#AAA" Width="40" TextAlignment="Right"/>
+                        <Slider x:Name="InnerSizeSlider" Minimum="0.2" Maximum="1.0" TickFrequency="0.05"
+                                IsSnapToTickEnabled="True" ValueChanged="LayerSetting_Changed"/>
+                    </DockPanel>
+
+                    <Label Content="Innermost opacity (vs outer)"/>
+                    <DockPanel>
+                        <TextBlock x:Name="InnerOpacityLabel" DockPanel.Dock="Right" Foreground="#AAA" Width="40" TextAlignment="Right"/>
+                        <Slider x:Name="InnerOpacitySlider" Minimum="0.1" Maximum="1.0" TickFrequency="0.05"
+                                IsSnapToTickEnabled="True" ValueChanged="LayerSetting_Changed"/>
+                    </DockPanel>
+
+                    <CheckBox x:Name="InnerDoubleSpacingCheck" Content="Double the spacing on the inner half"
+                              Checked="LayerSetting_Changed" Unchecked="LayerSetting_Changed"/>
+                    <CheckBox x:Name="LayerStaggerCheck" Content="Stagger dots between layers"
+                              Checked="LayerSetting_Changed" Unchecked="LayerSetting_Changed"/>
+                    <CheckBox x:Name="InnerRevealCheck" Content="Show inner layers only while moving"
+                              Checked="LayerSetting_Changed" Unchecked="LayerSetting_Changed"/>
+                </StackPanel>
+            </Border>
+
             <!-- Motion section -->
             <TextBlock Text="MOTION" FontSize="10" FontWeight="Bold" Foreground="#555" Margin="0,8,0,4"/>
             <Border Background="#2A2A2A" CornerRadius="6" Padding="12" Margin="0,0,0,8">

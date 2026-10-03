@@ -44,17 +44,24 @@
     <Content Include="Assets\steady_off.ico" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <!-- Name the publish folder with app + version, e.g.
-       bin\Release\publish\Steady-v1.0.0-win-x64\  (only when publishing with a RID) -->
+  <!-- Publish into the build output folder, named with app + version, e.g.
+       bin\x64\Release\net8.0-windows10.0.22621.0\Steady-v1.0.0-win-x64\  (only with a RID) -->
   <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
-    <PublishDir>$(MSBuildProjectDirectory)\bin\$(Configuration)\publish\$(AssemblyName)-v$(Version)-$(RuntimeIdentifier)\</PublishDir>
+    <ReleaseBase>$(MSBuildProjectDirectory)\bin\$(Platform)\Publish</ReleaseBase>
+    <PublishDir>$(ReleaseBase)\$(AssemblyName)-v$(Version)-$(RuntimeIdentifier)\</PublishDir>
   </PropertyGroup>
+
+  <!-- Start each publish from an empty folder so DLLs from older multi-file publishes don't end up in the zip -->
+  <Target Name="CleanPublishDir" BeforeTargets="PrepareForPublish" Condition="'$(RuntimeIdentifier)' != ''">
+    <RemoveDir Directories="$(PublishDir)" />
+  </Target>
 
   <!-- After publish, zip the folder into a ready-to-share artifact named with the version -->
   <Target Name="ZipPublish" AfterTargets="Publish" Condition="'$(RuntimeIdentifier)' != ''">
     <PropertyGroup>
-      <ReleaseZip>$(MSBuildProjectDirectory)\bin\$(Configuration)\$(AssemblyName)-v$(Version)-$(RuntimeIdentifier).zip</ReleaseZip>
+      <ReleaseZip>$(ReleaseBase)\$(AssemblyName)-v$(Version)-$(RuntimeIdentifier).zip</ReleaseZip>
     </PropertyGroup>
+    <MakeDir Directories="$(ReleaseBase)" />
     <Delete Files="$(ReleaseZip)" Condition="Exists('$(ReleaseZip)')" />
     <ZipDirectory SourceDirectory="$(PublishDir)" DestinationFile="$(ReleaseZip)" />
     <Message Importance="high" Text="Packaged release: $(ReleaseZip)" />

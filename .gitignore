@@ -3,6 +3,7 @@
 [Oo]bj/
 [Oo]ut/
 publish/
+releases/
 *.dll
 *.pdb
 
@@ -40,3 +41,6 @@ ehthumbs.db
 # Steady/Steady/Assets/haarcascade_frontalface_default.xml
 obj
 bin
+
+# ---- Scratch files ----
+_to_delete/

@@ -14,18 +14,43 @@ public sealed class SettingsService
 
     public AppSettings Current { get; private set; } = new();
 
+    // Layout defaults introduced with layered dots (LayoutVersion 2)
+    private const int CurrentLayoutVersion = 2;
+
     public void Load()
     {
         try
         {
-            if (!File.Exists(SettingsPath)) return;
-            var json = File.ReadAllText(SettingsPath);
-            Current = JsonSerializer.Deserialize<AppSettings>(json) ?? new();
+            if (File.Exists(SettingsPath))
+            {
+                var json = File.ReadAllText(SettingsPath);
+                Current = JsonSerializer.Deserialize<AppSettings>(json) ?? new();
+            }
         }
         catch
         {
             Current = new();
         }
+        UpgradeLayout(Current);
+    }
+
+    // Settings saved before layered dots still hold the old edge-only look (300 px spacing, 10 px, 60 %).
+    // Move them to the new layered defaults once; after that the user's own choices are kept.
+    private static void UpgradeLayout(AppSettings s)
+    {
+        if (s.LayoutVersion >= CurrentLayoutVersion) return;
+        var d = new AppSettings();
+        s.DotSpacing = d.DotSpacing;
+        s.DotSize = d.DotSize;
+        s.DotOpacity = d.DotOpacity;
+        s.LayerCount = d.LayerCount;
+        s.LayerDepthPercent = d.LayerDepthPercent;
+        s.InnerDoubleSpacing = d.InnerDoubleSpacing;
+        s.LayerStagger = d.LayerStagger;
+        s.InnerSizeScale = d.InnerSizeScale;
+        s.InnerOpacityScale = d.InnerOpacityScale;
+        s.InnerRevealOnMotion = d.InnerRevealOnMotion;
+        s.LayoutVersion = CurrentLayoutVersion;
     }
 
     public void Save()

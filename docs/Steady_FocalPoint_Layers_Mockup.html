@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steady Layered Dots</title>
+<style>
+:root{
+  --bg:#f3f3f3; --panel:#ffffff; --line:#d6d6d6; --text:#1b1b1b; --muted:#6b6b6b;
+  --ctl:#fbfbfb; --ctl-hover:#f0f0f0; --accent:#005fb8; --accent-text:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#202020; --panel:#2b2b2b; --line:#3d3d3d; --text:#f0f0f0; --muted:#a0a0a0;
+    --ctl:#323232; --ctl-hover:#3a3a3a; --accent:#60cdff; --accent-text:#000000;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 "Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 16px 32px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}}
+h1{font-size:20px;font-weight:600;margin:0}
+.sub{color:var(--muted);margin:2px 0 14px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.screen{position:relative;width:100%;aspect-ratio:16/9;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+canvas{display:block;width:100%;height:100%}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.stat{color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;align-self:start}
+.sec{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin:14px 0 6px}
+.sec:first-child{margin-top:0}
+.row{margin:8px 0}
+.row label{display:flex;justify-content:space-between;margin-bottom:2px}
+.row label span{color:var(--muted);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--muted)}
+.seg{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{flex:1;border:0;border-right:1px solid var(--line);background:var(--ctl);color:var(--text);padding:6px 8px;font:inherit;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:var(--ctl-hover)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-text)}
+.btn{border:1px solid var(--line);background:var(--ctl);color:var(--text);border-radius:4px;padding:6px 12px;font:inherit;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+.btn:hover{background:var(--ctl-hover)}
+.btn.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.chk{display:flex;gap:8px;align-items:center;margin:8px 0;cursor:pointer}
+.chk input{accent-color:var(--accent)}
+.pad{display:grid;grid-template-columns:repeat(3,auto);gap:4px;justify-content:start}
+.pad .btn{min-width:84px}
+.note{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;color:var(--muted)}
+.note b{color:var(--text);font-weight:600}
+.note ol{margin:6px 0 0;padding-left:18px}
+kbd{border:1px solid var(--line);border-radius:3px;padding:0 4px;font:11px ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main>
+    <h1>Steady — จุดนำสายตาแบบหลายชั้น</h1>
+    <div class="sub">จุดเริ่มที่ขอบจอแล้วไล่เข้าหากลางจอถึง 30% · ชั้นในเล็กลงและจางลง · ตรงกลางจอเว้นว่างไว้อ่านงาน</div>
+    <div class="stage">
+      <div class="screen"><canvas id="cv"></canvas></div>
+      <div class="bar">
+        <div class="pad">
+          <span></span><button class="btn" data-dir="brake">เบรก ↑</button><span></span>
+          <button class="btn" data-dir="left">เลี้ยวซ้าย</button><button class="btn" data-dir="accel">เร่ง ↓</button><button class="btn" data-dir="right">เลี้ยวขวา</button>
+        </div>
+        <button class="btn" id="auto">จำลองการขับ</button>
+        <div class="stat" id="stat"></div>
+      </div>
+      <div class="note">กดปุ่มค้างไว้ หรือกด <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> ค้าง = เบรก / เร่ง / เลี้ยว · จุดเคลื่อนสวนทางแรงเฉื่อยตามโค้ดเดิม (เบรก → จุดขึ้น, เลี้ยวซ้าย → จุดไปขวา)</div>
+    </div>
+  </main>
+
+  <aside class="panel">
+    <div class="sec">รูปแบบ</div>
+    <div class="seg" id="mode">
+      <button data-v="edge">แบบเดิม (ขอบจอ)</button>
+      <button data-v="layers" aria-pressed="true">แบบใหม่ (หลายชั้น)</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div class="seg" id="sides">
+        <button data-v="all" aria-pressed="true">ทั้ง 4 ด้าน</button>
+        <button data-v="lr">ซ้าย–ขวา</button>
+      </div>
+    </div>
+
+    <div class="sec">ชั้นของจุด</div>
+    <div class="row"><label>ความลึกเข้าหากลางจอ <span id="depthV"></span></label><input type="range" id="depth" min="10" max="40" step="1" value="30"></div>
+    <div class="row"><label>จำนวนชั้น <span id="layersV"></span></label><input type="range" id="layers" min="2" max="7" step="1" value="5"></div>
+    <div class="row"><label>ระยะห่างจุดชั้นนอก <span id="spacingV"></span></label><input type="range" id="spacing" min="60" max="300" step="10" value="210"></div>
+    <div class="row"><label>ระยะห่างชั้นใน</label>
+      <div class="seg" id="spread">
+        <button data-v="same">เท่ากันทุกชั้น</button>
+        <button data-v="double" aria-pressed="true">ครึ่งในห่าง 2 เท่า</button>
+      </div>
+    </div>
+    <label class="chk"><input type="checkbox" id="stagger" checked> วางสลับฟันปลาระหว่างชั้น</label>
+
+    <div class="sec">ขนาดและความจาง</div>
+    <div class="row"><label>ขนาดจุดชั้นนอก <span id="sizeV"></span></label><input type="range" id="size" min="4" max="24" step="1" value="17"></div>
+    <div class="row"><label>ขนาดชั้นในสุด (เทียบชั้นนอก) <span id="innerSizeV"></span></label><input type="range" id="innerSize" min="20" max="100" step="5" value="30"></div>
+    <div class="row"><label>ความทึบชั้นนอก <span id="opacityV"></span></label><input type="range" id="opacity" min="10" max="100" step="5" value="70"></div>
+    <div class="row"><label>ความทึบชั้นในสุด (เทียบชั้นนอก) <span id="innerOpV"></span></label><input type="range" id="innerOp" min="10" max="100" step="5" value="35"></div>
+
+    <div class="sec">การแสดงชั้นใน</div>
+    <div class="seg" id="reveal">
+      <button data-v="always">แสดงตลอด</button>
+      <button data-v="motion" aria-pressed="true">เฉพาะตอนเคลื่อนที่</button>
+    </div>
+    <div class="row"><label>ความแรงการขยับ <span id="intensityV"></span></label><input type="range" id="intensity" min="50" max="200" step="10" value="100"></div>
+
+    <div class="sec">ฉากหลังทดสอบ</div>
+    <div class="seg" id="bg">
+      <button data-v="dark" aria-pressed="true">เดสก์ท็อปมืด</button>
+      <button data-v="light">เอกสารสว่าง</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="guide" checked> แสดงเส้นขอบเขต 30%</label>
+    <button class="btn" id="reset" style="margin-top:6px;width:100%">คืนค่าเริ่มต้น</button>
+
+    <div class="note">
+      <b>สิ่งที่ต้องเปลี่ยนในโค้ด</b>
+      <ol>
+        <li><b>ComputeHomePositions</b> คืนตำแหน่งพร้อมเลขชั้น (0 = ขอบ, 1 = ในสุด) วาดเป็นกรอบสี่เหลี่ยมซ้อนกัน</li>
+        <li><b>OnRenderTick</b> ใช้เลขชั้นกำหนดขนาด ความทึบ และการค่อย ๆ ปรากฏตามแรงเคลื่อนที่</li>
+        <li><b>AppSettings</b> เพิ่ม LayerCount, LayerDepthPercent, InnerSizeScale, InnerOpacityScale, InnerRevealOnMotion</li>
+      </ol>
+    </div>
+  </aside>
+</div>
+
+<script>
+const REF_W = 1920, REF_H = 1080;               // layout is computed in real screen pixels, then scaled
+const TOP = 20, SIDE = 20, BOTTOM = 48;          // same margins as OverlayWindow.xaml.cs
+const MAX_OFFSET = 50, LERP = 0.12;
+
+const DEFAULTS = {mode:'layers', sides:'all', depth:30, layers:5, spacing:210, spread:'double', stagger:true,
+  size:17, innerSize:30, opacity:70, innerOp:35, reveal:'motion', intensity:100, bg:'dark', guide:true};
+let S = {...DEFAULTS};
+
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let dots = [];
+
+// Each layer places dots on a lattice anchored at the screen centre.
+// Odd layers shift by half a step, so every layer sits exactly between the dots of its neighbour
+// (brick pattern), even when an inner layer uses double spacing.
+// Every layer also always gets its own 4 corners, so wide spacing never leaves a corner empty.
+function sideDots(lo, hi, centre, step, shift, withEnds){
+  const out = withEnds ? [lo, hi] : [];
+  const keepOff = step*0.4;                                  // don't crowd the corners
+  const jFrom = Math.ceil((lo - centre)/step - shift), jTo = Math.floor((hi - centre)/step - shift);
+  for(let j=jFrom;j<=jTo;j++){
+    const v = centre + (j + shift)*step;
+    if(v > lo + keepOff && v < hi - keepOff) out.push(v);
+  }
+  return out;
+}
+
+function buildDots(){
+  dots = [];
+  const n = S.mode === 'edge' ? 1 : S.layers;
+  const doubleFrom = S.spread === 'double' ? Math.ceil(n/2) : Infinity;
+  const innerX = S.depth/100*REF_W, innerY = S.depth/100*REF_H;
+  const cx = REF_W/2, cy = (TOP + REF_H - BOTTOM)/2;
+  const add = (x,y,edge,t) => dots.push({hx:x, hy:y, x, y, t, edge});
+
+  for(let k=0;k<n;k++){
+    const t = n===1 ? 0 : k/(n-1);
+    const step = S.spacing * (k >= doubleFrom ? 2 : 1);
+    const shift = S.stagger && k%2===1 ? 0.5 : 0;
+    const x0 = SIDE + t*(innerX - SIDE), x1 = REF_W - x0;
+    const y0 = TOP + t*(innerY - TOP),   y1 = REF_H - (BOTTOM + t*(innerY - BOTTOM));
+    if(S.sides==='all'){
+      sideDots(x0, x1, cx, step, shift, true ).forEach(x=>{ add(x,y0,'top',t);  add(x,y1,'bottom',t); });
+      sideDots(y0, y1, cy, step, shift, false).forEach(y=>{ add(x0,y,'left',t); add(x1,y,'right',t); });
+    } else {
+      sideDots(y0, y1, cy, step, shift, true ).forEach(y=>{ add(x0,y,'left',t); add(x1,y,'right',t); });
+    }
+  }
+  document.getElementById('stat').textContent = `${dots.length} จุด · ${n} ชั้น · กลางจอว่าง ${Math.round(100-2*(S.mode==='edge'?1:S.depth))}%`;
+}
+
+// ---- motion input ----
+const held = new Set();
+let auto = false, autoT = 0;
+let target = {x:0,y:0}, smooth = {x:0,y:0}, envelope = 0;
+
+function inputVector(){
+  let x=0,y=0;
+  if(held.has('left'))  x += 1;   // turning left → dots drift right
+  if(held.has('right')) x -= 1;
+  if(held.has('brake')) y -= 1;   // braking → dots drift up
+  if(held.has('accel')) y += 1;
+  if(auto){
+    autoT += 1/60;
+    x += 0.8*Math.sin(autoT*0.9) * (Math.sin(autoT*0.23) > -0.2 ? 1 : 0);
+    y += 0.6*Math.sin(autoT*0.55+1.3);
+  }
+  return {x:Math.max(-1,Math.min(1,x)), y:Math.max(-1,Math.min(1,y))};
+}
+
+// ---- drawing ----
+function resize(){
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio||1;
+  cv.width = Math.round(r.width*dpr); cv.height = Math.round(r.height*dpr);
+}
+function drawBackground(sc){
+  const W=REF_W, H=REF_H;
+  if(S.bg==='dark'){
+    const g = ctx.createLinearGradient(0,0,W,H); g.addColorStop(0,'#1c2733'); g.addColorStop(1,'#0d1117');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#2a2f36'; ctx.fillRect(640,380,640,320);   // sample window kept inside the clear centre
+    ctx.fillStyle='#343a42'; ctx.fillRect(640,380,640,32);
+    ctx.fillStyle='#8b949e';
+    for(let i=0;i<6;i++) ctx.fillRect(676, 440+i*38, i%3===2?340:560, 12);
+  } else {
+    ctx.fillStyle='#e9e9e9'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#ffffff'; ctx.fillRect(520,120,880,960);
+    ctx.fillStyle='#3b3b3b'; ctx.fillRect(580,180,420,26);
+    ctx.fillStyle='#9a9a9a';
+    for(let i=0;i<16;i++) ctx.fillRect(580, 250+i*42, i%4===3?480:760, 12);
+  }
+  ctx.fillStyle = S.bg==='dark' ? 'rgba(20,20,20,.85)' : 'rgba(243,243,243,.95)';
+  ctx.fillRect(0,H-BOTTOM+8,W,BOTTOM-8);   // taskbar
+}
+function drawGuide(){
+  if(!S.guide || S.mode==='edge') return;
+  const ix = S.depth/100*REF_W, iy = S.depth/100*REF_H;
+  ctx.save();
+  ctx.setLineDash([12,10]); ctx.lineWidth=2;
+  ctx.strokeStyle = S.bg==='dark' ? 'rgba(255,255,255,.28)' : 'rgba(0,0,0,.28)';
+  ctx.strokeRect(ix, iy, REF_W-2*ix, REF_H-2*iy);
+  ctx.setLineDash([]);
+  ctx.fillStyle = S.bg==='dark' ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.5)';
+  ctx.font = '22px Segoe UI, sans-serif';
+  ctx.fillText(`ขอบเขตชั้นในสุด ${S.depth}% จากขอบ`, ix+12, iy+30);
+  ctx.restore();
+}
+
+function frame(){
+  target = inputVector();
+  smooth.x += (target.x - smooth.x)*LERP;
+  smooth.y += (target.y - smooth.y)*LERP;
+  const mag = Math.min(1, Math.hypot(smooth.x, smooth.y));
+  envelope = mag > envelope ? envelope + (mag-envelope)*0.15 : envelope*0.975; // fast in, slow fade out
+
+  const k = MAX_OFFSET * S.intensity/100;
+  const ox = smooth.x*k, oy = smooth.y*k;
+  const sc = cv.width/REF_W;
+
+  ctx.setTransform(sc,0,0,sc,0,0);
+  drawBackground(sc);
+  drawGuide();
+
+  const col = S.bg==='dark' ? '255,255,255' : '30,30,30';   // adaptive contrast
+  for(const d of dots){
+    d.x += (d.hx + ox - d.x)*LERP*2;
+    d.y += (d.hy + oy - d.y)*LERP*2;
+    // existing edge fade: moving away from the dot's own edge shrinks it
+    const away = d.edge==='top' ? d.y-d.hy : d.edge==='bottom' ? d.hy-d.y : d.edge==='left' ? d.x-d.hx : d.hx-d.x;
+    // only the outer ring uses it — inner rings already sit away from the edge and must stay visible in motion
+    const fade = d.t>0 ? 1 : Math.max(0, Math.min(1, 1 - Math.max(0,away)/Math.max(1,k)));
+    const layerSize = 1 - (1 - S.innerSize/100)*d.t;
+    const layerOp   = 1 - (1 - S.innerOp/100)*d.t;
+    let reveal = 1;
+    if(S.reveal==='motion' && d.t>0){
+      const v = envelope*2.2 - d.t*0.9;       // outer layers appear first, inner layers last
+      reveal = Math.max(0, Math.min(1, v));
+    }
+    const size = S.size * layerSize * (0.5 + 0.5*fade);
+    const op = S.opacity/100 * layerOp * (0.15 + 0.85*fade) * reveal;
+    if(op < 0.01) continue;
+    ctx.fillStyle = `rgba(${col},${op})`;
+    ctx.beginPath(); ctx.arc(d.x, d.y, size/2, 0, Math.PI*2); ctx.fill();
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---- controls ----
+const fmt = {depth:v=>v+'%', layers:v=>v, spacing:v=>v+' px', size:v=>v+' px',
+  innerSize:v=>v+'%', opacity:v=>v+'%', innerOp:v=>v+'%', intensity:v=>(v/100).toFixed(1)+'×'};
+const layerOnly = ['depth','layers','innerSize','innerOp','stagger'];
+
+function syncUI(){
+  for(const id in fmt){
+    const el = document.getElementById(id); el.value = S[id];
+    document.getElementById(id+'V').textContent = fmt[id](S[id]);
+  }
+  document.getElementById('stagger').checked = S.stagger;
+  document.getElementById('guide').checked = S.guide;
+  for(const g of ['mode','sides','reveal','bg','spread'])
+    document.querySelectorAll(`#${g} button`).forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===S[g]));
+  const off = S.mode==='edge';
+  layerOnly.forEach(id=>{ document.getElementById(id).disabled = off; });
+  document.querySelectorAll('#reveal button, #spread button').forEach(b=>b.disabled = off);
+  document.getElementById('auto').classList.toggle('on', auto);
+}
+for(const id in fmt){
+  document.getElementById(id).addEventListener('input', e=>{
+    S[id] = +e.target.value; syncUI(); buildDots();
+  });
+}
+['stagger','guide'].forEach(id=>document.getElementById(id).addEventListener('change', e=>{
+  S[id] = e.target.checked; syncUI(); buildDots();
+}));
+for(const g of ['mode','sides','reveal','bg','spread']){
+  document.getElementById(g).addEventListener('click', e=>{
+    const b = e.target.closest('button'); if(!b || b.disabled) return;
+    S[g] = b.dataset.v; syncUI(); buildDots();
+  });
+}
+document.getElementById('reset').addEventListener('click', ()=>{ S = {...DEFAULTS}; auto=false; syncUI(); buildDots(); });
+document.getElementById('auto').addEventListener('click', ()=>{ auto=!auto; syncUI(); });
+
+document.querySelectorAll('[data-dir]').forEach(b=>{
+  const dir = b.dataset.dir;
+  const on = e=>{ e.preventDefault(); held.add(dir); b.classList.add('on'); };
+  const off = ()=>{ held.delete(dir); b.classList.remove('on'); };
+  b.addEventListener('pointerdown', on);
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev, off));
+});
+const keyMap = {ArrowUp:'brake', ArrowDown:'accel', ArrowLeft:'left', ArrowRight:'right'};
+addEventListener('keydown', e=>{ const d=keyMap[e.key]; if(!d) return; e.preventDefault(); held.add(d);
+  document.querySelector(`[data-dir=${d}]`).classList.add('on'); });
+addEventListener('keyup', e=>{ const d=keyMap[e.key]; if(!d) return; held.delete(d);
+  document.querySelector(`[data-dir=${d}]`).classList.remove('on'); });
+addEventListener('blur', ()=>{ held.clear(); document.querySelectorAll('[data-dir]').forEach(b=>b.classList.remove('on')); });
+addEventListener('resize', resize);
+
+resize(); syncUI(); buildDots(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

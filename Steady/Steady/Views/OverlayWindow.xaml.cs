@@ -27,13 +27,22 @@ public partial class OverlayWindow : Window
     private SolidColorBrush? _dotBrush;
     private bool _contrastIsLight; // hysteresis: true = bg is light → use dark dots
 
-    // Edge distance function per dot: returns perpendicular distance from its home edge
-    private readonly List<Func<Point, double>> _edgeDistFuncs = [];
+    // Per dot: the screen edge it belongs to and its ring (0 = outer ring at the edge, 1 = innermost ring)
+    private readonly List<DotEdge> _dotEdges = [];
+    private readonly List<double> _dotLayers = [];
     private double _screenW, _screenH;
+
+    // Motion level 0..1 that rises quickly with motion and decays slowly (~2 s) after it stops;
+    // drives the reveal of the inner rings.
+    private double _motionEnvelope;
+    private DateTime _lastTick = DateTime.UtcNow;
+    private const double RevealFullMotion = 0.2; // motion magnitude at which every inner ring is fully shown
+
+    private enum DotEdge { Top, Bottom, Left, Right }
+    private readonly record struct DotHome(Point Position, DotEdge Edge, double Layer);
 
     private AppSettings _settings = new();
     private const double LerpFactor = 0.12;
-    private const double EdgeMargin = 20.0;
 
     public OverlayWindow()
     {
@@ -108,7 +117,8 @@ public partial class OverlayWindow : Window
         _dots.Clear();
         _homePositions.Clear();
         _currentPositions.Clear();
-        _edgeDistFuncs.Clear();
+        _dotEdges.Clear();
+        _dotLayers.Clear();
 
         var w = ActualWidth > 0 ? ActualWidth : Width;
         var h = ActualHeight > 0 ? ActualHeight : Height;
@@ -124,75 +134,92 @@ public partial class OverlayWindow : Window
             : Color.FromArgb(255, userColor.R, userColor.G, userColor.B);
         _dotBrush = new SolidColorBrush(initialColor);
 
-        var homes = ComputeHomePositions(w, h, _settings.DotSpacing);
+        var homes = ComputeHomePositions(w, h, _settings);
 
         foreach (var home in homes)
         {
-            // Determine which edge this dot belongs to by proximity
-            double dTop    = home.Y;
-            double dBottom = h - home.Y;
-            double dLeft   = home.X;
-            double dRight  = w - home.X;
-            double minDist = Math.Min(Math.Min(dTop, dBottom), Math.Min(dLeft, dRight));
+            _dotEdges.Add(home.Edge);
+            _dotLayers.Add(home.Layer);
 
-            Func<Point, double> edgeDist =
-                minDist == dTop    ? p => p.Y             :
-                minDist == dBottom ? p => _screenH - p.Y  :
-                minDist == dLeft   ? p => p.X             :
-                                     p => _screenW - p.X;
-            _edgeDistFuncs.Add(edgeDist);
-
+            double size = _settings.DotSize * LayerScale(home.Layer, _settings.InnerSizeScale);
+            bool hiddenUntilMotion = home.Layer > 0 && _settings.InnerRevealOnMotion;
             var dot = new Ellipse
             {
-                Width   = _settings.DotSize,
-                Height  = _settings.DotSize,
+                Width   = size,
+                Height  = size,
                 Fill    = _dotBrush,
-                Opacity = _settings.DotOpacity
+                Opacity = hiddenUntilMotion ? 0.0 : _settings.DotOpacity * LayerScale(home.Layer, _settings.InnerOpacityScale)
             };
             DotCanvas.Children.Add(dot);
             _dots.Add(dot);
-            _homePositions.Add(home);
-            _currentPositions.Add(home);
+            _homePositions.Add(home.Position);
+            _currentPositions.Add(home.Position);
         }
     }
 
-    // Density-based layout: dot count per edge is derived from that edge's own
-    // length and the desired spacing, so spacing stays uniform on every edge
-    // regardless of screen size or aspect ratio. Smaller spacing = denser field.
+    // Layered layout. Ring 0 is the original ring at the screen edge; further rings step inward
+    // until the innermost one sits LayerDepthPercent of the screen width/height in from the edge.
+    // Dots along each side sit on a lattice anchored at the screen centre; odd rings shift by half
+    // a step so every ring falls between the dots of its neighbour (brick pattern). Every ring
+    // always gets its four corners, so wide spacing never leaves a corner empty.
     private const double TopMargin = 20.0;
     private const double SideMargin = 20.0;
     // Bottom dots sit higher than the others so they clear the screen edge / taskbar.
     private const double BottomMargin = 48.0;
 
-    private static List<Point> ComputeHomePositions(double w, double h, double spacing)
+    private static List<DotHome> ComputeHomePositions(double w, double h, AppSettings s)
     {
-        var positions = new List<Point>();
-        spacing = Math.Max(20.0, spacing); // guard against zero/too-dense
+        var positions = new List<DotHome>();
+        double spacing = Math.Max(20.0, s.DotSpacing); // guard against zero/too-dense
+        int layers = Math.Clamp(s.LayerCount, 1, 10);
+        double depth = Math.Clamp(s.LayerDepthPercent, 5.0, 45.0) / 100.0;
+        int doubleFrom = s.InnerDoubleSpacing ? (int)Math.Ceiling(layers / 2.0) : int.MaxValue;
 
-        double bottomY = h - BottomMargin;
-        double usableW = Math.Max(1.0, w - 2 * SideMargin);
-        double usableH = Math.Max(1.0, bottomY - TopMargin);
+        double innerX = depth * w, innerY = depth * h;
+        double cx = w / 2, cy = (TopMargin + h - BottomMargin) / 2;
 
-        int cols = Math.Max(2, (int)Math.Round(usableW / spacing) + 1); // top & bottom
-        int rows = Math.Max(2, (int)Math.Round(usableH / spacing) + 1); // left & right
-
-        // Top + bottom edges (include the corners). Bottom uses its larger margin.
-        for (int i = 0; i < cols; i++)
+        for (int k = 0; k < layers; k++)
         {
-            double x = SideMargin + usableW * i / (cols - 1);
-            positions.Add(new Point(x, TopMargin));
-            positions.Add(new Point(x, bottomY));
-        }
-        // Left + right edges (skip corners already placed above)
-        for (int i = 1; i < rows - 1; i++)
-        {
-            double y = TopMargin + usableH * i / (rows - 1);
-            positions.Add(new Point(SideMargin, y));
-            positions.Add(new Point(w - SideMargin, y));
+            double t = layers == 1 ? 0.0 : (double)k / (layers - 1);
+            double step = spacing * (k >= doubleFrom ? 2 : 1);
+            double shift = s.LayerStagger && k % 2 == 1 ? 0.5 : 0.0;
+
+            double x0 = SideMargin + t * Math.Max(0.0, innerX - SideMargin);
+            double x1 = w - x0;
+            double y0 = TopMargin + t * Math.Max(0.0, innerY - TopMargin);
+            double y1 = h - (BottomMargin + t * Math.Max(0.0, innerY - BottomMargin));
+
+            // Top + bottom rows own the corners; left + right columns fill between them
+            foreach (var x in SideDots(x0, x1, cx, step, shift, includeEnds: true))
+            {
+                positions.Add(new DotHome(new Point(x, y0), DotEdge.Top, t));
+                positions.Add(new DotHome(new Point(x, y1), DotEdge.Bottom, t));
+            }
+            foreach (var y in SideDots(y0, y1, cy, step, shift, includeEnds: false))
+            {
+                positions.Add(new DotHome(new Point(x0, y), DotEdge.Left, t));
+                positions.Add(new DotHome(new Point(x1, y), DotEdge.Right, t));
+            }
         }
 
         return positions;
     }
+
+    private static IEnumerable<double> SideDots(double lo, double hi, double centre, double step, double shift, bool includeEnds)
+    {
+        if (includeEnds) { yield return lo; yield return hi; }
+        double keepOff = step * 0.4; // don't crowd the corners
+        int from = (int)Math.Ceiling((lo - centre) / step - shift);
+        int to   = (int)Math.Floor((hi - centre) / step - shift);
+        for (int j = from; j <= to; j++)
+        {
+            double v = centre + (j + shift) * step;
+            if (v > lo + keepOff && v < hi - keepOff) yield return v;
+        }
+    }
+
+    // 100 % on the outer ring, easing linearly to innerScale on the innermost ring
+    private static double LayerScale(double layer, double innerScale) => 1.0 - (1.0 - innerScale) * layer;
 
     private void OnContrastTick(object? sender, EventArgs e)
     {
@@ -279,6 +306,16 @@ public partial class OverlayWindow : Window
         double baseOpacity = _settings.DotOpacity;
         double maxFadeDist = Math.Max(1.0, _settings.MaxDotOffset * _settings.IntensityMultiplier);
 
+        // Frame-rate independent envelope (the timer runs at 60 or 30 fps)
+        var now = DateTime.UtcNow;
+        double frames = Math.Clamp((now - _lastTick).TotalMilliseconds / 16.67, 0.0, 10.0);
+        _lastTick = now;
+        double level = Math.Min(1.0,
+            Math.Sqrt(_smoothedMotion.X * _smoothedMotion.X + _smoothedMotion.Y * _smoothedMotion.Y) / RevealFullMotion);
+        _motionEnvelope = level > _motionEnvelope
+            ? _motionEnvelope + (level - _motionEnvelope) * (1.0 - Math.Pow(0.85, frames))
+            : _motionEnvelope * Math.Pow(0.975, frames);
+
         for (int i = 0; i < _dots.Count; i++)
         {
             var target = new Point(
@@ -290,17 +327,31 @@ public partial class OverlayWindow : Window
                 _currentPositions[i].X + (target.X - _currentPositions[i].X) * LerpFactor * 2,
                 _currentPositions[i].Y + (target.Y - _currentPositions[i].Y) * LerpFactor * 2);
 
-            // Edge fade: displacement from home edge → smaller + more transparent
-            double distFromEdge = _edgeDistFuncs.Count > i
-                ? _edgeDistFuncs[i](_currentPositions[i])
-                : EdgeMargin;
-            double displacement = Math.Max(0.0, distFromEdge - EdgeMargin);
-            double fadeFactor   = Math.Clamp(1.0 - displacement / maxFadeDist, 0.0, 1.0);
+            double layer = _dotLayers[i];
 
-            // Size: 50%–100% of base (large at edge, small when displaced toward center)
-            double size = baseSize * (0.5 + 0.5 * fadeFactor);
-            // Opacity: 15%–100% of base (visible at edge, nearly transparent when displaced)
-            double opacity = baseOpacity * (0.15 + 0.85 * fadeFactor);
+            // Edge fade (outer ring only): moving away from its home edge → smaller + more transparent.
+            // Inner rings already sit away from the edge and must stay visible while moving.
+            double fadeFactor = 1.0;
+            if (layer == 0.0)
+            {
+                double away = _dotEdges[i] switch
+                {
+                    DotEdge.Top    => _currentPositions[i].Y - _homePositions[i].Y,
+                    DotEdge.Bottom => _homePositions[i].Y - _currentPositions[i].Y,
+                    DotEdge.Left   => _currentPositions[i].X - _homePositions[i].X,
+                    _              => _homePositions[i].X - _currentPositions[i].X
+                };
+                fadeFactor = Math.Clamp(1.0 - Math.Max(0.0, away) / maxFadeDist, 0.0, 1.0);
+            }
+
+            // Inner rings: outer rings appear first, innermost last; all fade out once motion stops
+            double reveal = 1.0;
+            if (layer > 0.0 && _settings.InnerRevealOnMotion)
+                reveal = Math.Clamp(_motionEnvelope * 2.2 - layer * 0.9, 0.0, 1.0);
+
+            // Size: 50%–100% of the ring's size; opacity: 15%–100% of the ring's opacity
+            double size    = baseSize * LayerScale(layer, _settings.InnerSizeScale) * (0.5 + 0.5 * fadeFactor);
+            double opacity = baseOpacity * LayerScale(layer, _settings.InnerOpacityScale) * (0.15 + 0.85 * fadeFactor) * reveal;
 
             _dots[i].Width   = size;
             _dots[i].Height  = size;
