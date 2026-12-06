@@ -61,7 +61,6 @@ def save_ico(path: Path, theme: str) -> None:
 if __name__ == "__main__":
     logo = render(256, "on")
     logo.save(ASSETS / "steady_logo.png")
-    logo.save(ASSETS / "active_256.png")
     save_ico(ASSETS / "steady.ico", "on")
     save_ico(ASSETS / "steady_off.ico", "off")
     print("written to", ASSETS)
