@@ -23,6 +23,7 @@ releases/
 # ---- NuGet ----
 *.nupkg
 packages/
+node_modules/
 project.lock.json
 
 # ---- OS / misc junk ----
@@ -38,9 +39,7 @@ ehthumbs.db
 
 # ---- Optional: third-party data ----
 # haarcascade ดาวน์โหลดได้ตาม README — ปลด comment ถ้าไม่อยากเก็บไฟล์ ~930KB ใน git
-# Steady/Steady/Assets/haarcascade_frontalface_default.xml
-obj
-bin
+# steady/Steady/Assets/haarcascade_frontalface_default.xml
 
 # ---- Scratch files ----
 _to_delete/
