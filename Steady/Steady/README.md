@@ -10,8 +10,9 @@
 
 ```
 Steady - Focal Point for Windows/             ← repo root
-├── doc/
-│   └── Steady_Feature_Spec.docx              Feature spec (v0.6)
+├── docs/
+│   ├── steady-feature-spec.docx              Feature spec (v0.7)
+│   └── source/                               ต้นฉบับเอกสาร: build_feature_spec.js + make_cover.py (ภาพปก)
 └── Steady/                                   ← .sln + README + โค้ดทั้งหมด
     ├── Steady.sln                            Solution — เปิดไฟล์นี้ใน Visual Studio
     ├── README.md                             ← เอกสารนี้
@@ -43,7 +44,7 @@ Steady - Focal Point for Windows/             ← repo root
     │
     └── Assets/
         ├── steady.ico / steady_off.ico      Tray + application icon (active / disabled)
-        ├── steady_logo.png / active_256.png โลโก้ 256px
+        ├── steady_logo.png                  โลโก้ 256px
         ├── source/                          ต้นฉบับโลโก้ (steady_logo.svg) + make_icons.py สร้าง PNG/ICO ใหม่
         ├── Package.appxmanifest             MSIX manifest (webcam + microphone capabilities)
         └── haarcascade_frontalface_default.xml   Cascade สำหรับ Tier 2 (ดู Setup)
@@ -183,7 +184,7 @@ dotnet publish "Steady\Steady.csproj" -c Release -r win-x64 --self-contained tru
 
 แหล่งความจริงเดียว: `<Version>` ใน `Steady.csproj` — แก้ที่นี่ที่เดียว แล้วแอปจะอ่านมาแสดงผ่าน `Helpers/AppInfo.cs` ที่ **หน้า Settings (มุมล่างซ้าย)** และ **เมนู system tray** บันทึกการเปลี่ยนแปลงแต่ละเวอร์ชันใน [`CHANGELOG.md`](CHANGELOG.md)
 
-> เวอร์ชันปัจจุบัน: **1.0.0** (หมายเหตุ: `Steady_Feature_Spec.docx` มีเลขเวอร์ชันของ "เอกสาร" แยกต่างหาก ไม่เกี่ยวกับเวอร์ชันแอป)
+> เวอร์ชันปัจจุบัน: **1.0.0** (หมายเหตุ: `docs/steady-feature-spec.docx` มีเลขเวอร์ชันของ "เอกสาร" แยกต่างหาก ไม่เกี่ยวกับเวอร์ชันแอป)
 
 ---
 

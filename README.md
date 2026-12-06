@@ -56,7 +56,7 @@ The app lives in the system tray — double-click the icon, or press `Ctrl+Alt+M
 |------|-------------|
 | [Full README](Steady/Steady/README.md) | build/run/publish guide + architecture |
 | [CHANGELOG](Steady/Steady/CHANGELOG.md) | version history (starting at v1.0.0) |
-| [Feature Spec](docs/Steady_Feature_Spec.docx) | detailed feature specification document |
+| [Feature Spec](docs/steady-feature-spec.docx) | detailed feature specification document |
 
 ## 🗺️ Status
 
