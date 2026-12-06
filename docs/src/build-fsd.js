@@ -1,6 +1,7 @@
-// Build docs/steady-feature-spec.docx from this source.
+// Build docs/STEADY-FSD-v1.0-APPROVED.docx from this source.
 // Edit the text here and run again; never edit the .docx by hand.
-// Run:  node docs/source/build_feature_spec.js   (cover art: python docs/source/make_cover.py)
+// Setup once: cd docs/src && npm install   (installs the docx package)
+// Run:  node docs/src/build-fsd.js   (cover art: python docs/src/make-cover.py)
 const fs = require("fs");
 const path = require("path");
 const {
@@ -11,9 +12,9 @@ const {
 } = require("docx");
 
 const ROOT = path.resolve(__dirname, "..", "..");
-const OUT = path.join(ROOT, "docs", "steady-feature-spec.docx");
+const OUT = path.join(ROOT, "docs", "STEADY-FSD-v1.0-APPROVED.docx");
 const COVER = fs.readFileSync(path.join(__dirname, "cover.jpg"));
-const LOGO = fs.readFileSync(path.join(ROOT, "Steady", "Steady", "Assets", "steady_logo.png"));
+const LOGO = fs.readFileSync(path.join(ROOT, "steady", "Steady", "Assets", "steady_logo.png"));
 
 // Theme: colours from the logo tile (#3D6BFF -> #6A3DF0), navy for text weight
 const C = { navy: "1B2366", blue: "2F55E6", violet: "6A3DF0", ink: "1F2433", muted: "6B7290",
@@ -109,22 +110,24 @@ const cover = [
     children: [white("Focal Point for Windows · จุดนำสายตาลดอาการเมารถ", 26, { color: "C9D3FF" })],
   }),
   new Paragraph({ spacing: { after: 80 }, children: [white("ทำงานด้วยอุปกรณ์บนเครื่องเท่านั้น ไม่ต้องเชื่อมมือถือหรือ GPS", 24, { color: "C9D3FF" })] }),
-  new Paragraph({ spacing: { after: 0 }, children: [white("เวอร์ชัน 0.7 · ร่าง · 6 ธันวาคม 2026 · ผู้จัดทำ Sansern", 20, { color: "9FAAE0" })] }),
+  new Paragraph({ spacing: { after: 0 }, children: [white("เวอร์ชัน 1.0 · อนุมัติ · 6 ธันวาคม 2026 · ผู้จัดทำ Sansern", 20, { color: "9FAAE0" })] }),
 ];
 
 // ---- document info + revision history ------------------------------------
 const info = [
   new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun("Steady · เอกสารสรุปฟีเจอร์")] }),
   callout("ข้อมูลเอกสาร", [
-    "**เวอร์ชัน** 0.7 · **วันที่** 6 ธันวาคม 2026 · **สถานะ** ร่าง (Draft) · **ผู้จัดทำ** Sansern",
+    "**เวอร์ชัน** 1.0 · **วันที่** 6 ธันวาคม 2026 · **สถานะ** อนุมัติ (Approved) · **ผู้จัดทำ** Sansern",
+    "**ต้นฉบับ** docs/src/build-fsd.js (แก้ที่ไฟล์นี้แล้วสร้างใหม่ ห้ามแก้ไฟล์ Word โดยตรง)",
     "**ขอบเขต** แนวคิด ฟีเจอร์ และแนวทางเทคนิคของ Steady v1.0.0 สำหรับทีมพัฒนาและผู้ตรวจ",
   ]),
   gap(),
   h2("ประวัติการแก้ไข"),
-  table(["เวอร์ชัน", "วันที่", "แก้อะไร", "ผู้แก้"], [
-    ["0.6", "มิถุนายน 2026", "ฉบับแนวคิด (Concept) ชื่อไฟล์เดิม Steady_SRS.docx", "Sansern"],
-    ["0.7", "6 ธันวาคม 2026", "ทำรูปเล่มใหม่: เพิ่มภาพปก ธีมสีจากโลโก้ หัวตาราง กล่องเน้น และประวัติการแก้ไข · เนื้อหาเท่าเดิม", "Sansern"],
-  ], [12, 20, 52, 16]),
+  table(["เวอร์ชัน", "วันที่", "ผู้แก้", "แก้อะไร", "เหตุผล"], [
+    ["1.0", "6 ธันวาคม 2026", "Sansern", "อนุมัติเป็นฉบับ 1.0 · ปกเปลี่ยนเส้นแสงเป็นเส้นโค้งทางขวา และย้ายจอลงมากึ่งกลางด้านล่าง ในจอเป็นหน้าจอ Windows (หน้าต่างเบราว์เซอร์ ไอคอน แถบงาน) · เพิ่มบรรทัดต้นฉบับ · ชื่อไฟล์เป็น STEADY-FSD-v1.0-APPROVED.docx · ที่อยู่ต้นฉบับโลโก้เป็น Assets/src/ · ตัด MSIX manifest ออกจากตาราง tech stack", "เจ้าของให้ตั้งเป็น v1 · ชื่อไฟล์ตามรูปแบบเอกสาร"],
+    ["0.7", "6 ธันวาคม 2026", "Sansern", "ทำรูปเล่มใหม่: เพิ่มภาพปก ธีมสีจากโลโก้ หัวตาราง กล่องเน้น และประวัติการแก้ไข · เนื้อหาเท่าเดิม", "เอกสารเดิมไม่มีปกและธีม"],
+    ["0.6", "มิถุนายน 2026", "Sansern", "ฉบับแนวคิด (Concept) ชื่อไฟล์เดิม Steady_SRS.docx", "—"],
+  ], [10, 17, 13, 38, 22]),
   new Paragraph({ children: [new PageBreak()] }),
   new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun("สารบัญ")] }),
   new TableOfContents("สารบัญ", { hyperlink: true, headingStyleRange: "1-2" }),
@@ -225,7 +228,7 @@ const body = [
     ["เซนเซอร์บริบท (ไมค์)", "NAudio 2.2.1 ประเมินความเร็วหยาบจากเสียง", "Services/MicSensorService.cs"],
     ["สถานะพลังงาน", "Microsoft.Win32 SystemEvents + SystemInformation.PowerStatus → battery saver", "Services/PowerMonitorService.cs"],
     ["การเก็บค่าตั้งค่า", "System.Text.Json → %AppData%\\Steady\\settings.json", "Services/SettingsService.cs"],
-    ["การแจกจ่าย", "Portable self-contained win-x64 (zip อัตโนมัติหลัง publish) · MSIX manifest เป็นออปชัน", "MSBuild target ZipPublish, Assets/Package.appxmanifest (webcam + microphone)"],
+    ["การแจกจ่าย", "Portable self-contained win-x64 (zip อัตโนมัติหลัง publish) · MSIX ยังไม่ทำ", "MSBuild target ZipPublish ใน Steady.csproj"],
     ["เครื่องมือพัฒนา", "Visual Studio 2022 17.x หรือ dotnet CLI, Git", "Steady.sln"],
   ], [22, 42, 36]),
   gap(),
@@ -266,7 +269,7 @@ const body = [
   p("ไอคอนหลัก (แบบ \"Layers\") เป็นไทล์มุมโค้งไล่เฉดน้ำเงินไปม่วง (#3D6BFF → #6A3DF0) มี \"จุดนำสายตา\" สีขาว 2 ชั้น ชั้นนอก 6 จุดเรียงสองแถวซ้ายขวา (ไม่มีแถวกลางแนวตั้ง) ชั้นใน 4 จุดเล็กและจางกว่า สื่อฟีเจอร์ Layered dots ที่จุดซ้อนเป็นชั้นเข้าหากลางจอ"),
   bullet("**สถานะเปิด (active):** ไทล์ไล่เฉดน้ำเงินม่วงเต็มสี จุดสีขาว"),
   bullet("**สถานะปิด (disabled):** ไทล์สีเทา จุดสีเทาอ่อน ใช้ใน system tray เพื่อบอกว่าแอปพักอยู่"),
-  bullet("**ไฟล์:** steady.ico และ steady_off.ico (16–256px) สำหรับ tray และไอคอนโปรแกรม · steady_logo.png (256px) · ต้นฉบับเวกเตอร์อยู่ที่ Assets/source/steady_logo.svg และสร้างไฟล์ทั้งหมดใหม่ได้ด้วย Assets/source/make_icons.py"),
+  bullet("**ไฟล์:** steady.ico และ steady_off.ico (16–256px) สำหรับ tray และไอคอนโปรแกรม · steady_logo.png (256px) · ต้นฉบับเวกเตอร์อยู่ที่ Assets/src/steady_logo.svg และสร้างไฟล์ทั้งหมดใหม่ได้ด้วย Assets/src/make-icons.py"),
 
   h1(8, "โรดแมป"),
   table(["เฟส", "ขอบเขต"], [
@@ -304,7 +307,7 @@ const doc = new Document({
       properties: { page: { size: { width: PAGE_W, height: PAGE_H }, margin: { top: 1300, bottom: 1200, left: MARGIN, right: MARGIN }, pageNumbers: { start: 1 } } },
       headers: { default: new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT,
         border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: C.line, space: 4 } },
-        children: [new TextRun({ text: "Steady", bold: true, size: 17, color: C.blue }), new TextRun({ text: "  ·  เอกสารสรุปฟีเจอร์ v0.7", size: 17, color: C.muted })] })] }) },
+        children: [new TextRun({ text: "Steady", bold: true, size: 17, color: C.blue }), new TextRun({ text: "  ·  เอกสารสรุปฟีเจอร์ v1.0", size: 17, color: C.muted })] })] }) },
       footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.RIGHT,
         children: [new TextRun({ children: [PageNumber.CURRENT], size: 18, color: C.muted })] })] }) },
       children: [...info, ...body],

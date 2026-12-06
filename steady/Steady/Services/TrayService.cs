@@ -92,7 +92,7 @@ public sealed class TrayService : IDisposable
     }
 
     /// <summary>
-    /// Draws the tray icon programmatically (same design as Assets/source/steady_logo.svg):
+    /// Draws the tray icon programmatically (same design as Assets/src/steady_logo.svg):
     /// Enabled  — blue→purple gradient rounded tile + 6 outer dots (two columns) + 4 fainter inner dots
     /// Disabled — gray tile with muted dots
     /// This is used as a fallback when steady.ico / steady_off.ico are not present in Assets/.

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="Steady/Steady/Assets/steady_logo.png" width="120" alt="Steady logo" />
+<img src="steady/Steady/Assets/steady_logo.png" width="120" alt="Steady logo" />
 
 # Steady
 
@@ -42,26 +42,26 @@ Requires **Windows 10 22H2+**, **.NET 8 SDK**, **x64** architecture
 
 ```powershell
 # build + run
-dotnet build "Steady\Steady.sln" -c Release
-dotnet run --project "Steady\Steady\Steady.csproj"
+dotnet build "steady\Steady.sln" -c Release
+dotnet run --project "steady\Steady\Steady.csproj"
 ```
 
 The app lives in the system tray — double-click the icon, or press `Ctrl+Alt+M` to toggle it on/off.
 
-> 📖 Full details (architecture, portable publishing, settings, dot behavior): see the **[full README](Steady/Steady/README.md)**
+> 📖 Full details (architecture, portable publishing, settings, dot behavior): see the **[full README](steady/README.md)**
 
 ## 📂 Project Links
 
 | File | Description |
 |------|-------------|
-| [Full README](Steady/Steady/README.md) | build/run/publish guide + architecture |
-| [CHANGELOG](Steady/Steady/CHANGELOG.md) | version history (starting at v1.0.0) |
-| [Feature Spec](docs/steady-feature-spec.docx) | detailed feature specification document |
+| [Full README](steady/README.md) | build/run/publish guide + architecture |
+| [CHANGELOG](steady/CHANGELOG.md) | version history (starting at v1.0.0) |
+| [Feature Spec](docs/STEADY-FSD-v1.0-APPROVED.docx) | feature specification (v1.0, approved) |
 
 ## 🗺️ Status
 
 **v1.0.0** — production-ready (overlay + 2-tier sensor + customization + battery saving)
-See the plan for the next version in the [CHANGELOG](Steady/Steady/CHANGELOG.md)
+See the plan for the next version in the [CHANGELOG](steady/CHANGELOG.md)
 
 ---
 

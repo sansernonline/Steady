@@ -9,46 +9,54 @@
 ## โครงสร้างโปรเจกต์
 
 ```
-Steady - Focal Point for Windows/             ← repo root
+Steady - Focal Point for Windows/             ← project root (= git repo root)
+├── README.md                                 หน้าแรกบน GitHub (ภาษาอังกฤษ)
+├── .gitignore
 ├── docs/
-│   ├── steady-feature-spec.docx              Feature spec (v0.7)
-│   └── source/                               ต้นฉบับเอกสาร: build_feature_spec.js + make_cover.py (ภาพปก)
-└── Steady/                                   ← .sln + README + โค้ดทั้งหมด
+│   ├── STEADY-FSD-v1.0-APPROVED.docx         Feature spec (v1.0 อนุมัติ)
+│   └── src/                                  ต้นฉบับเอกสาร: build-fsd.js + make-cover.py + cover.jpg (ติดตั้งครั้งแรกด้วย npm install ในโฟลเดอร์นี้)
+├── mockup/
+│   └── focal-point-layers.html               Mockup แบบ Layers
+├── _to_delete/                               ไฟล์ชั่วคราว (git ไม่เก็บ)
+└── steady/                                   ← โฟลเดอร์โค้ด
     ├── Steady.sln                            Solution — เปิดไฟล์นี้ใน Visual Studio
     ├── README.md                             ← เอกสารนี้
-    ├── Steady.csproj                         WPF + .NET 8, x64
-    ├── App.xaml / App.xaml.cs                Startup, orchestration, single-instance, enable/disable
-    │
-    ├── Models/
-    │   ├── AppSettings.cs                    ทุก setting (spacing, size, opacity, intensity, tier ...)
-    │   └── MotionVector.cs                   Motion data model (X/Y/Z + Lerp/Scale/Magnitude)
-    │
-    ├── Helpers/
-    │   └── Win32Helper.cs                    P/Invoke: overlay click-through, RegisterHotKey
-    │
-    ├── Services/
-    │   ├── ISensorService.cs                 Interface ของ sensor ทุกตัว
-    │   ├── GyroSensorService.cs              Tier 1 — Windows.Devices.Sensors (IMU)
-    │   ├── CameraHeadTrackingService.cs      Tier 2 — OpenCV head-tracking (+ ROI, adaptive FPS, deep-idle)
-    │   ├── OpticalFlowService.cs             Tier 2 — optical flow (เสริม)
-    │   ├── MicSensorService.cs               Context — ประเมินความเร็วจากเสียง
-    │   ├── SensorManager.cs                  เลือก tier + fallback + auto-activation (+ allowCamera gate)
-    │   ├── PowerMonitorService.cs            ตรวจสถานะแบต → สั่ง battery-saver
-    │   ├── HotkeyService.cs                  Global hotkey Ctrl+Alt+M (Win32)
-    │   ├── TrayService.cs                    System tray icon + context menu
-    │   └── SettingsService.cs                Load/save JSON → %AppData%\Steady\settings.json
-    │
-    ├── Views/
-    │   ├── OverlayWindow.xaml/.cs            Overlay โปร่งใส click-through, density-based dots
-    │   └── SettingsWindow.xaml/.cs           Dark-theme settings UI
-    │
-    └── Assets/
-        ├── steady.ico / steady_off.ico      Tray + application icon (active / disabled)
-        ├── steady_logo.png                  โลโก้ 256px
-        ├── source/                          ต้นฉบับโลโก้ (steady_logo.svg) + make_icons.py สร้าง PNG/ICO ใหม่
-        ├── Package.appxmanifest             MSIX manifest (webcam + microphone capabilities)
-        └── haarcascade_frontalface_default.xml   Cascade สำหรับ Tier 2 (ดู Setup)
+    ├── CHANGELOG.md                          ประวัติเวอร์ชันของแอป
+    └── Steady/                               โปรเจกต์ WPF
+        ├── Steady.csproj                     WPF + .NET 8, x64
+        ├── App.xaml / App.xaml.cs                Startup, orchestration, single-instance, enable/disable
+        │
+        ├── Models/
+        │   ├── AppSettings.cs                    ทุก setting (spacing, size, opacity, intensity, tier ...)
+        │   └── MotionVector.cs                   Motion data model (X/Y/Z + Lerp/Scale/Magnitude)
+        │
+        ├── Helpers/
+        │   └── Win32Helper.cs                    P/Invoke: overlay click-through, RegisterHotKey
+        │
+        ├── Services/
+        │   ├── ISensorService.cs                 Interface ของ sensor ทุกตัว
+        │   ├── GyroSensorService.cs              Tier 1 — Windows.Devices.Sensors (IMU)
+        │   ├── CameraHeadTrackingService.cs      Tier 2 — OpenCV head-tracking (+ ROI, adaptive FPS, deep-idle)
+        │   ├── OpticalFlowService.cs             Tier 2 — optical flow (เสริม)
+        │   ├── MicSensorService.cs               Context — ประเมินความเร็วจากเสียง
+        │   ├── SensorManager.cs                  เลือก tier + fallback + auto-activation (+ allowCamera gate)
+        │   ├── PowerMonitorService.cs            ตรวจสถานะแบต → สั่ง battery-saver
+        │   ├── HotkeyService.cs                  Global hotkey Ctrl+Alt+M (Win32)
+        │   ├── TrayService.cs                    System tray icon + context menu
+        │   └── SettingsService.cs                Load/save JSON → %AppData%\Steady\settings.json
+        │
+        ├── Views/
+        │   ├── OverlayWindow.xaml/.cs            Overlay โปร่งใส click-through, density-based dots
+        │   └── SettingsWindow.xaml/.cs           Dark-theme settings UI
+        │
+        └── Assets/
+            ├── steady.ico / steady_off.ico      Tray + application icon (active / disabled)
+            ├── steady_logo.png                  โลโก้ 256px
+            ├── src/                             ต้นฉบับโลโก้ (steady_logo.svg) + make-icons.py สร้าง PNG/ICO ใหม่
+            └── haarcascade_frontalface_default.xml   Cascade สำหรับ Tier 2 (ดู Setup)
 ```
+
+**ข้อยกเว้นของโครงสร้าง:** git repo ครอบทั้งโฟลเดอร์โปรเจกต์ (ไม่ได้อยู่แค่ใน `steady/`) เพื่อให้ `docs/` กับ `mockup/` อยู่ใน GitHub ด้วย จึงมี `README.md` และ `.gitignore` อยู่ที่ root · ชื่อ `Steady.sln` `Steady/` `Steady.csproj` คงตัวพิมพ์ใหญ่ตามธรรมเนียม .NET
 
 ---
 
@@ -135,7 +143,7 @@ dotnet publish "Steady\Steady.csproj" -c Release -r win-x64 --self-contained tru
 
 ผลลัพธ์อยู่ที่ `Steady\bin\Release\net8.0-windows10.0.22621.0\win-x64\publish\` (มี `Steady.exe` + DLL + `Assets\` ครบ) → zip แจกได้เลย
 
-> สำหรับการแจกวงกว้าง/ให้มี Start Menu + uninstall + แก้ปัญหา path ของ "เริ่มพร้อม Windows" แนะนำทำ installer ด้วย Inno Setup หรือ MSIX (manifest อยู่ใน `Assets\Package.appxmanifest`)
+> สำหรับการแจกวงกว้าง/ให้มี Start Menu + uninstall + แก้ปัญหา path ของ "เริ่มพร้อม Windows" แนะนำทำ installer ด้วย Inno Setup หรือ MSIX (ตอนนี้ยังไม่มีโปรเจกต์แพ็ก MSIX ถ้าจะทำต้องสร้าง manifest ใหม่ที่ขอสิทธิ์ webcam และ microphone)
 
 ---
 
@@ -184,7 +192,7 @@ dotnet publish "Steady\Steady.csproj" -c Release -r win-x64 --self-contained tru
 
 แหล่งความจริงเดียว: `<Version>` ใน `Steady.csproj` — แก้ที่นี่ที่เดียว แล้วแอปจะอ่านมาแสดงผ่าน `Helpers/AppInfo.cs` ที่ **หน้า Settings (มุมล่างซ้าย)** และ **เมนู system tray** บันทึกการเปลี่ยนแปลงแต่ละเวอร์ชันใน [`CHANGELOG.md`](CHANGELOG.md)
 
-> เวอร์ชันปัจจุบัน: **1.0.0** (หมายเหตุ: `docs/steady-feature-spec.docx` มีเลขเวอร์ชันของ "เอกสาร" แยกต่างหาก ไม่เกี่ยวกับเวอร์ชันแอป)
+> เวอร์ชันปัจจุบัน: **1.0.0** (หมายเหตุ: `docs/STEADY-FSD-v1.0-APPROVED.docx` มีเลขเวอร์ชันของ "เอกสาร" แยกต่างหาก ไม่เกี่ยวกับเวอร์ชันแอป)
 
 ---
 
@@ -197,7 +205,7 @@ dotnet publish "Steady\Steady.csproj" -c Release -r win-x64 --self-contained tru
 
 ใช้ไฟล์ `Assets/steady.ico` / `Assets/steady_off.ico` ก่อน ถ้าไม่มีจะ draw จาก code อัตโนมัติ (แบบเดียวกัน)
 
-แก้โลโก้: แก้ `Assets/source/steady_logo.svg` และพิกัดใน `make_icons.py` ให้ตรงกัน แล้วรัน `python Assets/source/make_icons.py` (ต้องมี Pillow)
+แก้โลโก้: แก้ `Assets/src/steady_logo.svg` และพิกัดใน `make-icons.py` ให้ตรงกัน แล้วรัน `python Assets/src/make-icons.py` (ต้องมี Pillow)
 
 ---
 

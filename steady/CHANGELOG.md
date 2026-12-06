@@ -14,8 +14,10 @@
 ## [Unreleased]
 
 **เอกสารและความสะอาดของ repo**
-- ทำ Feature Spec ใหม่เป็น `docs/steady-feature-spec.docx` (v0.7) มีภาพปกและธีมสีจากโลโก้ แทน `docs/Steady_SRS.docx` · ต้นฉบับอยู่ที่ `docs/source/`
+- ทำ Feature Spec ใหม่เป็น `docs/STEADY-FSD-v1.0-APPROVED.docx` (ฉบับ 1.0 อนุมัติ) มีภาพปก ธีมสีจากโลโก้ และบรรทัดบอกที่อยู่ต้นฉบับ แทน `docs/Steady_SRS.docx`
+- จัดโครงสร้างโฟลเดอร์ใหม่: โค้ดอยู่ใน `steady/` · README และ CHANGELOG ย้ายขึ้นมาอยู่ระดับเดียวกับ `Steady.sln` · mockup อยู่ใน `mockup/` · ต้นฉบับเอกสารอยู่ใน `docs/src/` · ชื่อไฟล์ใหม่เป็นตัวพิมพ์เล็กคั่นด้วย `-` (`build-fsd.js` `make-cover.py` `make-icons.py` `mockup/focal-point-layers.html`) · `Assets/source/` เปลี่ยนเป็น `Assets/src/`
 - ลบ `Assets/active_256.png` (ซ้ำกับ `steady_logo.png` และโค้ดไม่ได้ใช้) · `make_icons.py` ไม่สร้างไฟล์นี้แล้ว
+- ลบ `Assets/Package.appxmanifest` เพราะไม่มีโปรเจกต์แพ็ก MSIX ที่อ้างถึง
 
 **Logo ใหม่ (แบบ "Layers")**
 - เปลี่ยนจากกรอบจอ + จุดขอบ (ดูคล้ายลูกเต๋า) เป็นจุดนำสายตา 2 ชั้น: ชั้นนอก 6 จุดเรียงซ้าย-ขวา ชั้นใน 4 จุดเล็กและจางกว่า — สื่อฟีเจอร์ Layered dots
