@@ -1,0 +1,8 @@
+{
+  "name": "steady-docs",
+  "private": true,
+  "description": "Builds docs/STEADY-FSD-*.docx: npm install, then node build-fsd.js",
+  "dependencies": {
+    "docx": "^9.5.1"
+  }
+}
