@@ -43,3 +43,6 @@ ehthumbs.db
 
 # ---- Scratch files ----
 _to_delete/
+
+# ---- Agent working files ----
+.claude/

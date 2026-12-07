@@ -13,8 +13,9 @@ Steady - Focal Point for Windows/             ← project root (= git repo root)
 ├── README.md                                 หน้าแรกบน GitHub (ภาษาอังกฤษ)
 ├── .gitignore
 ├── docs/
-│   ├── STEADY-FSD-v1.0-APPROVED.docx         Feature spec (v1.0 อนุมัติ)
-│   └── src/                                  ต้นฉบับเอกสาร: build-fsd.js + make-cover.py + cover.jpg (ติดตั้งครั้งแรกด้วย npm install ในโฟลเดอร์นี้)
+│   ├── README.md                             สารบัญเอกสาร และวิธีออกฉบับใหม่
+│   ├── steady-fsd-v1.0.docx                  ข้อกำหนดการทำงาน (FSD) ฉบับ 1.0 ที่อนุมัติแล้ว
+│   └── src/                                  ต้นฉบับเอกสาร: fsd.md + build-fsd.js + make-cover.py + cover.jpg (ติดตั้งครั้งแรกด้วย npm install ในโฟลเดอร์นี้)
 ├── mockup/
 │   └── focal-point-layers.html               Mockup แบบ Layers
 ├── _to_delete/                               ไฟล์ชั่วคราว (git ไม่เก็บ)
@@ -56,7 +57,7 @@ Steady - Focal Point for Windows/             ← project root (= git repo root)
             └── haarcascade_frontalface_default.xml   Cascade สำหรับ Tier 2 (ดู Setup)
 ```
 
-**ข้อยกเว้นของโครงสร้าง:** git repo ครอบทั้งโฟลเดอร์โปรเจกต์ (ไม่ได้อยู่แค่ใน `steady/`) เพื่อให้ `docs/` กับ `mockup/` อยู่ใน GitHub ด้วย จึงมี `README.md` และ `.gitignore` อยู่ที่ root · ชื่อ `Steady.sln` `Steady/` `Steady.csproj` คงตัวพิมพ์ใหญ่ตามธรรมเนียม .NET
+**ข้อยกเว้นของโครงสร้าง:** git repo ครอบทั้งโฟลเดอร์โปรเจกต์ (ไม่ได้อยู่แค่ใน `steady/`) เพื่อให้ `docs/` กับ `mockup/` อยู่ใน GitHub ด้วย จึงมี `README.md` และ `.gitignore` อยู่ที่ root · โฟลเดอร์โค้ดชื่อ `steady/` ไม่ใช่ `steady-focal-point-for-windows/` เพราะตรงกับชื่อแอปและ repo บน GitHub ส่วน \"Focal Point for Windows\" เป็นแค่คำอธิบายในชื่อโฟลเดอร์โปรเจกต์ · ชื่อ `Steady.sln` `Steady/` `Steady.csproj` คงตัวพิมพ์ใหญ่ตามธรรมเนียม .NET
 
 ---
 
@@ -80,7 +81,7 @@ App.xaml.cs (orchestrator)
     └── SettingsService      (JSON persistence)
 ```
 
-**การเลือก sensor (Auto):** Gyro/Accelerometer → ถ้าไม่มี → Camera/Optical-flow → ถ้าไม่มี → Mic → ถ้าไม่มีเลย = visual-only
+**การเลือก sensor (Auto):** Accelerometer → ถ้าไม่มี → Camera optical flow → ถ้าเปิดกล้องไม่ได้ → Camera head-tracking → ถ้าไม่มี → Mic → ถ้าไม่มีเลย = visual-only (จุดนิ่ง)
 
 **Lifecycle ของกล้อง:** กล้อง/เซนเซอร์จะเริ่มทำงาน **เฉพาะตอน enable แอป** เท่านั้น ปิดอยู่ = ไม่เปิดกล้อง (ถ้า auto-activation เปิด จะใช้เฉพาะเซนเซอร์ที่ไม่ใช่กล้องคอยจับการเคลื่อนไหว)
 
@@ -90,7 +91,7 @@ App.xaml.cs (orchestrator)
 
 | รายการ | เวอร์ชัน |
 |--------|---------|
-| Windows | 10 22H2 (build 22621) ขึ้นไป |
+| Windows | build ด้วย TFM ของ build 22621 (Windows 11 22H2) ใน `Steady.csproj` · ยังไม่ได้ทดสอบบน Windows 10 |
 | .NET SDK | 8.0+ |
 | Visual Studio | 2022 17.x+ (ออปชัน — ใช้ dotnet CLI ได้) |
 | Architecture | x64 เท่านั้น (OpenCV native DLL) |
@@ -104,7 +105,7 @@ App.xaml.cs (orchestrator)
 ```powershell
 Invoke-WebRequest `
   -Uri "https://raw.githubusercontent.com/opencv/opencv/master/data/haarcascades/haarcascade_frontalface_default.xml" `
-  -OutFile "Steady\Assets\haarcascade_frontalface_default.xml"
+  -OutFile "steady\Steady\Assets\haarcascade_frontalface_default.xml"
 ```
 
 ---
@@ -115,20 +116,20 @@ Invoke-WebRequest `
 
 ```powershell
 # Restore + Build ผ่าน solution (แนะนำ)
-dotnet build "Steady\Steady.sln" -c Release
+dotnet build "steady\Steady.sln" -c Release
 
 # หรือ build เฉพาะ project
-dotnet build "Steady\Steady.csproj" -c Release
+dotnet build "steady\Steady\Steady.csproj" -c Release
 ```
 
 ## Run
 
 ```powershell
 # รันตรงจาก source
-dotnet run --project "Steady\Steady.csproj"
+dotnet run --project "steady\Steady\Steady.csproj"
 
 # หรือรัน exe หลัง build
-".\Steady\bin\Release\net8.0-windows10.0.22621.0\Steady.exe"
+".\steady\Steady\bin\x64\Release\net8.0-windows10.0.22621.0\Steady.exe"
 ```
 
 เมื่อแอปเริ่มทำงาน: ไอคอนจะอยู่ใน **System Tray** (ไม่มีหน้าต่างหลัก) — ดับเบิลคลิก tray icon หรือกด **Ctrl+Alt+M** เพื่อเปิด/ปิด overlay
@@ -138,10 +139,10 @@ dotnet run --project "Steady\Steady.csproj"
 ได้โฟลเดอร์พร้อมแจก ไม่ต้องให้ผู้ใช้ลง .NET runtime:
 
 ```powershell
-dotnet publish "Steady\Steady.csproj" -c Release -r win-x64 --self-contained true
+dotnet publish "steady\Steady\Steady.csproj" -c Release -r win-x64 --self-contained true
 ```
 
-ผลลัพธ์อยู่ที่ `Steady\bin\Release\net8.0-windows10.0.22621.0\win-x64\publish\` (มี `Steady.exe` + DLL + `Assets\` ครบ) → zip แจกได้เลย
+ผลลัพธ์อยู่ที่ `steady\Steady\bin\x64\Publish\Steady-v<version>-win-x64\` (มี `Steady.exe` + DLL + `Assets\` ครบ) และได้ไฟล์ `Steady-v<version>-win-x64.zip` ข้างกัน แจกได้เลย
 
 > สำหรับการแจกวงกว้าง/ให้มี Start Menu + uninstall + แก้ปัญหา path ของ "เริ่มพร้อม Windows" แนะนำทำ installer ด้วย Inno Setup หรือ MSIX (ตอนนี้ยังไม่มีโปรเจกต์แพ็ก MSIX ถ้าจะทำต้องสร้าง manifest ใหม่ที่ขอสิทธิ์ webcam และ microphone)
 
@@ -158,9 +159,9 @@ dotnet publish "Steady\Steady.csproj" -c Release -r win-x64 --self-contained tru
 
 **หน้าตั้งค่า:**
 
-- **Dot spacing** — ระยะห่างจุด (100–400px, default 300; ค่าน้อย = จุดหนาแน่น)
-- **Dot size** — ขนาดจุด (default 10px)
-- **Opacity** — ความโปร่งใส (default 60%)
+- **Dot spacing** — ระยะห่างจุด (100–400px, default 210; ค่าน้อย = จุดหนาแน่น)
+- **Dot size** — ขนาดจุด (4–24px, default 17px)
+- **Opacity** — ความทึบ (10–100%, default 70%)
 - **Intensity** — ความแรงของ motion cue
 - **Sensor source** — Auto / Gyro / Camera / ...
 - **เปิด/ปิดการใช้กล้อง**, **Battery saver**, **Auto-activation**, **Run at Windows startup**
@@ -171,13 +172,14 @@ dotnet publish "Steady\Steady.csproj" -c Release -r win-x64 --self-contained tru
 
 - **Density-based layout** — จำนวนจุดต่อขอบคำนวณจากความยาวขอบ ÷ spacing จึงสม่ำเสมอทุกขนาดจอ ขอบล่างเว้นระยะ (`BottomMargin`) มากกว่าขอบอื่นเพื่อเลี่ยงทาสก์บาร์
 - **Coherent motion** — จุดทุกจุดเลื่อนพร้อมกันตามเวกเตอร์ความเร่งจริง (ไม่สุ่ม): เร่ง→ลง, เบรก→ขึ้น, เลี้ยวซ้าย→ขวา, เลี้ยวขวา→ซ้าย
-- **Edge fade** — จุดจาง/เล็กลงเมื่อเข้าหากลางจอ
+- **Edge fade** — จุดวงนอกสุดเล็กลง (ถึง 50%) และจางลง (ถึง 15%) เมื่อเลื่อนเข้าใกล้ระยะสูงสุด ส่วนชั้นในกำหนดขนาดและความทึบเองในหน้าตั้งค่า
 - **Adaptive contrast** — sample สีพื้นหลัง แล้วเลือกจุดสว่าง/เข้มให้ตัดกัน (พื้นมืด=ขาว, พื้นสว่าง=เข้ม) มี hysteresis กัน flicker
 
 ## การประหยัดแบต (Tier 2 camera)
 
 - กล้องเปิดเฉพาะตอน enable เท่านั้น
-- ROI detection (ค้นเฉพาะรอบใบหน้าเดิม), adaptive FPS (ลดเหลือ 2–4fps เมื่อนิ่ง), CLAHE เฉพาะตอนมืด
+- ใช้กับ head-tracking เท่านั้น ส่วน optical flow (ที่ Auto ลองก่อน) รัน 15fps คงที่และทำ CLAHE ทุกเฟรมเมื่อเปิดไว้
+- ROI detection (ค้นเฉพาะรอบใบหน้าเดิม), adaptive FPS (นิ่ง 2.5 วิ ลดเหลือ 4fps หรือ 2fps ตอนประหยัดแบต), CLAHE เฉพาะตอนมืด
 - **Deep idle** — หยุดนิ่งนาน ~8 วิ ปล่อย VideoCapture (ปิดเซนเซอร์กล้องจริง) แล้วปลุกเป็นช่วงๆ มาเช็กการเคลื่อนไหว
 
 ---

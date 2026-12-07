@@ -38,7 +38,7 @@ The app detects the vehicle's motion and shifts a "dot field" along the screen e
 
 ## 🚀 Getting Started
 
-Requires **Windows 10 22H2+**, **.NET 8 SDK**, **x64** architecture
+Requires **.NET 8 SDK** and **x64**. Built against **Windows build 22621 (Windows 11 22H2)**; Windows 10 is not yet tested
 
 ```powershell
 # build + run
@@ -56,7 +56,7 @@ The app lives in the system tray — double-click the icon, or press `Ctrl+Alt+M
 |------|-------------|
 | [Full README](steady/README.md) | build/run/publish guide + architecture |
 | [CHANGELOG](steady/CHANGELOG.md) | version history (starting at v1.0.0) |
-| [Feature Spec](docs/STEADY-FSD-v1.0-APPROVED.docx) | feature specification (v1.0, approved) |
+| [Functional Spec](docs/steady-fsd-v1.0.docx) | functional specification (v1.0, approved) · [all docs](docs/README.md) |
 
 ## 🗺️ Status
 
