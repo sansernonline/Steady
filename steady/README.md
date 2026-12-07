@@ -14,7 +14,7 @@ Steady - Focal Point for Windows/             ← project root (= git repo root)
 ├── .gitignore
 ├── docs/
 │   ├── README.md                             สารบัญเอกสาร และวิธีออกฉบับใหม่
-│   ├── steady-fsd-v1.0.docx                  ข้อกำหนดการทำงาน (FSD) ฉบับ 1.0 ที่อนุมัติแล้ว
+│   ├── steady-fsd-v2.0.docx                  ข้อกำหนดการทำงาน (FSD) ฉบับ 2.0 ที่อนุมัติแล้ว
 │   └── src/                                  ต้นฉบับเอกสาร: fsd.md + build-fsd.js + make-cover.py + cover.jpg (ติดตั้งครั้งแรกด้วย npm install ในโฟลเดอร์นี้)
 ├── mockup/
 │   └── focal-point-layers.html               Mockup แบบ Layers
@@ -194,7 +194,7 @@ dotnet publish "steady\Steady\Steady.csproj" -c Release -r win-x64 --self-contai
 
 แหล่งความจริงเดียว: `<Version>` ใน `Steady.csproj` — แก้ที่นี่ที่เดียว แล้วแอปจะอ่านมาแสดงผ่าน `Helpers/AppInfo.cs` ที่ **หน้า Settings (มุมล่างซ้าย)** และ **เมนู system tray** บันทึกการเปลี่ยนแปลงแต่ละเวอร์ชันใน [`CHANGELOG.md`](CHANGELOG.md)
 
-> เวอร์ชันปัจจุบัน: **1.0.0** (หมายเหตุ: `docs/STEADY-FSD-v1.0-APPROVED.docx` มีเลขเวอร์ชันของ "เอกสาร" แยกต่างหาก ไม่เกี่ยวกับเวอร์ชันแอป)
+> เวอร์ชันปัจจุบัน: **1.0.0** (หมายเหตุ: `docs/steady-fsd-v2.0.docx` มีเลขเวอร์ชันของ "เอกสาร" แยกต่างหาก ไม่เกี่ยวกับเวอร์ชันแอป)
 
 ---
 

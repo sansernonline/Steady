@@ -56,7 +56,7 @@ The app lives in the system tray — double-click the icon, or press `Ctrl+Alt+M
 |------|-------------|
 | [Full README](steady/README.md) | build/run/publish guide + architecture |
 | [CHANGELOG](steady/CHANGELOG.md) | version history (starting at v1.0.0) |
-| [Functional Spec](docs/steady-fsd-v1.0.docx) | functional specification (v1.0, approved) · [all docs](docs/README.md) |
+| [Functional Spec](docs/steady-fsd-v2.0.docx) | functional specification (v2.0, approved) · [all docs](docs/README.md) |
 
 ## 🗺️ Status
 

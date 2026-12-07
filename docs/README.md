@@ -4,8 +4,8 @@ Read the functional specification first. It says what Steady 1.0.0 does in every
 
 | File | What it is |
 |---|---|
-| `steady-fsd-v1.0.docx` | Functional specification (Thai), the approved issue · named `STEADY-FSD-v1.0-APPROVED.docx` before 2026-12-07 |
-| `src/fsd.md` | Working source of the FSD. Edit this file, never the .docx. Version 2.0 (12 chapters: use cases, screens, states, business rules, traceability, open issues) is waiting for approval here |
+| `steady-fsd-v2.0.docx` | Functional specification (Thai), the approved issue (2026-12-07) · issue 1.0 lives in git history as `STEADY-FSD-v1.0-APPROVED.docx` |
+| `src/fsd.md` | Working source of the FSD (12 chapters: use cases, screens, states, business rules, traceability, open issues). Edit this file, never the .docx. Add `status: รออนุมัติ` to the front matter while a new version waits for approval |
 | `src/build-fsd.js` | Renders `src/fsd.md` into .docx with the cover and the logo colours · usage at the top of the file · `npm install` once in `src/` |
 | `src/make-cover.py` · `src/cover.jpg` | Script that draws the cover art, and its output |
 
